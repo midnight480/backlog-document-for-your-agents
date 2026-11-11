@@ -3,9 +3,11 @@
 タイトル: [mem] <key> r<rev>     例: [mem] pref-code-review-style r2
 key: 英小文字とハイフン。1 トピックにつき 1 key。プレフィックスで種類を表す:
   pref-（好み） / fact-（事実） / proj-（プロジェクトの状態） / decision-（決定） / person-（協力者）
-本文の先頭にある front matter は、機械的に読み取れるよう項目名を変えないこと。
+本文の先頭にある属性ブロック（```yaml のコードブロック）は、機械的に読み取れるよう項目名を変えないこと。
+Backlog Document は本文を Markdown として解釈するため、--- で囲む front matter にすると
+区切り線と見出しとして表示されてしまう。必ずコードブロックで書くこと。
 -->
----
+```yaml
 doc_type: memory
 key: {{key}}
 rev: {{rev}}
@@ -16,7 +18,7 @@ confidence: {{high | medium | low}}
 source: {{出典 URL / 課題キー / 「ユーザーの発言 2026-11-11」など}}
 observed: {{事実が確認された日}}
 updated: {{このドキュメントを書いた日}}
----
+```
 
 # {{記憶を 1 行で要約したもの}}
 

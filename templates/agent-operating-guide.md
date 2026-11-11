@@ -1,4 +1,4 @@
----
+```yaml
 doc_type: guide
 key: agent-operating-guide
 rev: 1
@@ -6,7 +6,7 @@ supersedes:
 status: active
 setup_version: 0.1.0
 updated: {{YYYY-MM-DD}}
----
+```
 
 # 🧭 Agent Operating Guide
 
@@ -36,6 +36,7 @@ updated: {{YYYY-MM-DD}}
 2. タイトル `[種別] <key> r<N>` を `key` ごとにまとめ、`N` が最大のものを最新版とする。
 3. 最新版の `status` が `forgotten` なら、その記憶は存在しないものとして扱う。
 4. Guide 自体にも同じルールを適用する（`Agent Operating Guide r<N>` の最大の N が正）。
+5. キーワード検索は候補探しにだけ使う。作成直後のドキュメントは検索に出てこないため、最新 rev の判定は必ずツリーで行う。
 
 ## 読み書きのルール
 
