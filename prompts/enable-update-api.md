@@ -1,6 +1,11 @@
 # 更新 API 公開後の切り替え手順
 
-Backlog の Document 更新 API が公開され、backlog-mcp-server に更新ツール（`update_document` 相当）が追加されたら、このプロンプトをエージェントに渡してください。
+Backlog の Document 更新 API が公開され、使っている MCP サーバーに更新ツール（`update_document` 相当）が入ったら、このプロンプトをエージェントに渡してください。
+
+- **公式** [backlog-mcp-server](https://github.com/nulab/backlog-mcp-server): 更新ツールを含む版がリリースされたら、設定を `backlog-mcp-server@latest`（または その版の番号）にして、エージェントを再起動します。
+- **自作** [backlog-remote-mcp-server](https://github.com/midnight480/backlog-remote-mcp-server): `update_document` ツールを追加してデプロイします。デプロイ前に `npm run smoke` で確認しておくと安全です。
+
+どちらの場合も、ツール一覧はセッションの開始時に読み込まれるので、新しいセッションで実行してください。
 記憶の書き方（`templates/memory.md`）とタイトルの規則は変えないので、**データを移行する必要はありません**。append-only 時代に増えた rev を整理するだけです。
 
 ---
@@ -9,7 +14,7 @@ Backlog の Document 更新 API が公開され、backlog-mcp-server に更新�
 
 ## 1. 使えるツールを確認する
 
-- ツール一覧に、Document の更新ツールがあるか確認する。なければ「まだ使えません。backlog-mcp-server を更新してください（`npx backlog-mcp-server@latest`）」と伝えて終了する。
+- ツール一覧に、Document の更新ツールがあるか確認する。なければ「まだ使えません。公式サーバーなら `backlog-mcp-server@latest` に更新して再起動、自作サーバーなら `update_document` を追加してデプロイしてください」と伝えて終了する。
 - 更新ツールの引数を確認する（タイトル、本文、絵文字、親 ID のうち、どれを変更できるか）。本文しか変更できない場合は、手順 3 でタイトルの `r<N>` を変えずに、属性ブロックの `rev` だけを上げる。
 - 削除ツールがあるかも確認する。
 
