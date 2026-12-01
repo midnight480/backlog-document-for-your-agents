@@ -4,14 +4,14 @@ key: agent-operating-guide
 rev: 1
 supersedes:
 status: active
-setup_version: 0.1.0
+setup_version: 0.2.0
 updated: {{YYYY-MM-DD}}
 ```
 
 # 🧭 Agent Operating Guide
 
 > このページは、エージェントがセッションの最初に読むためのガイドです。
-> 出典: backlog-document-for-your-agents / prompts/setup.md（v0.1.0）
+> 出典: backlog-document-for-your-agents / prompts/setup.md（v0.2.0）
 
 ## スペースと配置先
 
@@ -27,16 +27,17 @@ updated: {{YYYY-MM-DD}}
 
 ## 書き込みモード
 
-- 記録時点のモード: `append-only`（Document の更新 API が未公開のため）
+- 記録時点のモード: {{update | append-only}}（update: Document の更新ツールがある / append-only: 更新ツールがない、またはゲストで更新できない）
 - **実際のモードはセッションごとにツール一覧で判定します。この欄と食い違った場合はツール一覧を優先し、ユーザーに伝えます。**
 
-## 最新版の見つけ方（append-only モード）
+## 最新版の見つけ方（両モード共通）
 
 1. 対象フォルダのツリーを取得する。
 2. タイトル `[種別] <key> r<N>` を `key` ごとにまとめ、`N` が最大のものを最新版とする。
 3. 最新版の `status` が `forgotten` なら、その記憶は存在しないものとして扱う。
 4. Guide 自体にも同じルールを適用する（`Agent Operating Guide r<N>` の最大の N が正）。
 5. キーワード検索は候補探しにだけ使う。作成直後のドキュメントは検索に出てこないため、最新 rev の判定は必ずツリーで行う。
+6. update モードでは同じ key のドキュメントは原則 1 つだが、append-only 時代の古い rev が残っていることがある。その場合も N が最大のものを更新する。
 
 ## 読み書きのルール
 
@@ -45,6 +46,7 @@ updated: {{YYYY-MM-DD}}
 - 保存するもの: 長く有効な決定とその理由、好み、訂正、プロジェクトの状態、役に立つ調査、計画、別のエージェントが必要とする記録。
 - 保存しないもの: 認証情報やシークレット、雑談、一時的な進捗、コードのコピー、リポジトリから復元できる情報。
 - 書き込んだら読み戻して確認する。保存に失敗したときは、保存できなかった内容をチャットに表示する。
+- update モードで本文を更新するときは、直前に読み直した全文を編集して送る（本文全体が置き換わる）。409 が返ったら読み直してやり直す。
 
 ## ユーザーの好みと除外
 
