@@ -1,6 +1,7 @@
 # Daily Backlog memory and setup check
 
 毎日 1 回実行するルーチン用のプロンプトです。Claude Code では `/schedule` で登録します。
+`/schedule` はクラウドで動くため、ローカルで動かしている Backlog MCP には届きません。Remote MCP をコネクタとして登録している場合にだけ使えます。
 
 ---
 

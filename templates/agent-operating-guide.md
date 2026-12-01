@@ -4,14 +4,14 @@ key: agent-operating-guide
 rev: 1
 supersedes:
 status: active
-setup_version: 0.2.0
+setup_version: 0.2.1
 updated: {{YYYY-MM-DD}}
 ```
 
 # 🧭 Agent Operating Guide
 
 > このページは、エージェントがセッションの最初に読むためのガイドです。
-> 出典: backlog-document-for-your-agents / prompts/setup.md（v0.2.0）
+> 出典: backlog-document-for-your-agents / prompts/setup.md（v0.2.1）
 
 ## スペースと配置先
 
@@ -47,6 +47,8 @@ updated: {{YYYY-MM-DD}}
 - 保存しないもの: 認証情報やシークレット、雑談、一時的な進捗、コードのコピー、リポジトリから復元できる情報。
 - 書き込んだら読み戻して確認する。保存に失敗したときは、保存できなかった内容をチャットに表示する。
 - update モードで本文を更新するときは、直前に読み直した全文を編集して送る（本文全体が置き換わる）。409 が返ったら読み直してやり直す。
+- 読み直した本文は Pandoc 形式に正規化されている（見出しの `{#ID}`、`\_` などのエスケープ）。編集するときはその形のまま残して送る。
+- 山かっこを含む語（`r<N>` など）はコード表記で書く。そのまま書くと画面で消える。
 
 ## ユーザーの好みと除外
 
