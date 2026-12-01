@@ -1,9 +1,9 @@
 # 更新 API 公開後の切り替え手順
 
-Backlog の Document 更新 API が公開され、使っている MCP サーバーに更新ツール（`update_document` 相当）が入ったら、このプロンプトをエージェントに渡してください。
+Backlog の Document 更新 API は 2026-11-30 に公開されました。append-only モードで使ってきた環境で、MCP サーバーに更新ツールが入ったら、このプロンプトをエージェントに渡してください。
 
-- **公式** [backlog-mcp-server](https://github.com/nulab/backlog-mcp-server): 更新ツールを含む版がリリースされたら、設定を `backlog-mcp-server@latest`（または その版の番号）にして、エージェントを再起動します。
-- **自作** [backlog-remote-mcp-server](https://github.com/midnight480/backlog-remote-mcp-server): `update_document` ツールを追加してデプロイします。デプロイ前に `npm run smoke` で確認しておくと安全です。
+- **公式** [backlog-mcp-server](https://github.com/nulab/backlog-mcp-server): v0.24.0 以降に `update_document`（タイトル・絵文字）と `update_document_content`（本文の置き換え）があります。設定を `backlog-mcp-server@latest`（または `@0.24.0` 以降）にして、エージェントを再起動します。
+- **自作** [backlog-remote-mcp-server](https://github.com/midnight480/backlog-remote-mcp-server): `update_document` / `update_document_content` / `add_document_attachment` を含む版をデプロイします。デプロイ前に `npm run smoke` で確認しておくと安全です。
 
 どちらの場合も、ツール一覧はセッションの開始時に読み込まれるので、新しいセッションで実行してください。
 記憶の書き方（`templates/memory.md`）とタイトルの規則は変えないので、**データを移行する必要はありません**。append-only 時代に増えた rev を整理するだけです。
@@ -14,17 +14,20 @@ Backlog の Document 更新 API が公開され、使っている MCP サーバ�
 
 ## 1. 使えるツールを確認する
 
-- ツール一覧に、Document の更新ツールがあるか確認する。なければ「まだ使えません。公式サーバーなら `backlog-mcp-server@latest` に更新して再起動、自作サーバーなら `update_document` を追加してデプロイしてください」と伝えて終了する。
-- 更新ツールの引数を確認する（タイトル、本文、絵文字、親 ID のうち、どれを変更できるか）。本文しか変更できない場合は、手順 3 でタイトルの `r<N>` を変えずに、属性ブロックの `rev` だけを上げる。
-- 削除ツールがあるかも確認する。
+- ツール一覧に、本文の更新ツール（`update_document_content` 相当）があるか確認する。なければ「まだ使えません。公式サーバーなら `backlog-mcp-server@latest`（v0.24.0 以降）に更新して再起動、自作サーバーなら更新ツールを含む版をデプロイしてください」と伝えて終了する。
+- タイトルの更新ツール（`update_document` 相当）があるかも確認する。なければ、手順 3 以降でタイトルの `r<N>` を変えずに、属性ブロックの `rev` だけを上げる。
+- 親 ID を変える（移動する）API はないので、ドキュメントの配置は変えられない。
+- 削除ツール・添付ツールがあるかも確認する。
+- ユーザー情報取得ツールで権限を確認する。ゲストは更新 API を使えないので、その場合は append-only のまま続けるよう伝えて終了する。
 
 ## 2. 試しに 1 件更新する
 
-`Memories` の中から影響の小さい記憶を 1 つ選び、ユーザーに見せてから更新する。読み戻して、本文・タイトル・親子関係が壊れていないか確認する。
+`Memories` の中から影響の小さい記憶を 1 つ選び、最新 rev を読み直してから、`prompts/setup.md` の「update モードでの書き込み」の手順で更新する。送る前に変更内容をユーザーに見せる。本文は全体が置き換わるので、必ず全文を送る。
+読み戻して、本文・タイトル・属性ブロック・親子関係が壊れていないか確認する。表や装飾は Backlog が正規化するので、送った文字列と完全には一致しなくてよい。
 
 ## 3. Guide を update モードにする
 
-- 最新の Guide を **更新ツールで** 書き換える。
+- 最新の Guide を読み直し、**更新ツールで** 書き換える（本文は全文を送り、タイトルの `r<N>` を 1 つ上げる）。
   - 「書き込みモード」を `update` にする
   - 変更履歴に「update モードへ切り替え」を追記する
   - `setup_version` を現在のセットアップのバージョンにする

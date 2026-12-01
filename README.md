@@ -11,8 +11,8 @@ Claude、Claude Code、ChatGPT などのエージェントが、同じ Backlog D
    | | 公式 [backlog-mcp-server](https://github.com/nulab/backlog-mcp-server) | 自作 [backlog-remote-mcp-server](https://github.com/midnight480/backlog-remote-mcp-server) |
    |---|---|---|
    | 動かし方 | ローカルで `npx` 実行（デプロイ不要） | Cloudflare / AWS / Google Cloud / Azure にデプロイ |
-   | Document のタグ・削除・キーワード検索 | なし | あり |
-   | 更新 API が公開されたら | 公式のリリースを待って `@latest` に更新 | 自分でツールを追加してデプロイ |
+   | Document の更新（タイトル・絵文字・本文） | あり（v0.24.0 以降） | あり |
+   | Document の添付・タグ・削除・キーワード検索 | なし | あり |
 
    公式を使う場合は、次のように設定します（`document` ツールセットを有効にする）。自作を使う場合は、そのリポジトリの README を参照してください。
 
@@ -43,34 +43,34 @@ Claude、Claude Code、ChatGPT などのエージェントが、同じ Backlog D
 | `templates/memory.md` | 記憶 1 件あたりの形式 |
 | `templates/custom-instructions.md` | 各エージェントに貼る指示 |
 | `prompts/daily-routine.md` | 日次の保存と新版チェック |
-| `prompts/enable-update-api.md` | 更新 API 公開後に update モードへ切り替える手順 |
+| `prompts/enable-update-api.md` | append-only で使ってきた環境を update モードへ切り替える手順 |
 
 ## Backlog Document の制約と、その対処
 
 | 必要なこと | Backlog Document の現状 | このリポジトリでの対処 |
 |---|---|---|
-| 記憶を更新する | **更新 API がまだ公開されていない**（公式・自作どちらの MCP にも更新ツールはない） | **append-only**: 新しい rev を追加し、`supersedes` で前の rev を指す。タイトル `[mem] <key> r<N>` の N が最大のものを最新版とする |
-| 記憶を削除する | API はあるが **管理者だけ** が使える。公式 MCP にはツールがない（自作にはある） | 忘却は `status: forgotten` の墓標で表す。古い rev は画面から削除してもらう |
+| 記憶を更新する | 2026-11-30 に更新 API が公開された。タイトル・絵文字の更新と本文の更新は別の API で、本文は **全体を置き換える**（Markdown）。ゲストは使えない | **update モード**: 最新 rev を読み、編集した全文で本文を置き換え、タイトルの `r<N>` と属性ブロックの `rev` を上げる。更新ツールがない環境（古い MCP サーバー、ゲスト）では **append-only**: 新しい rev を追加し、`supersedes` で前の rev を指す |
+| 記憶を削除する | API はあるが **管理者だけ** が使える。公式 MCP にはツールがない（自作にはある） | 忘却は本文を空にした `status: forgotten` の墓標で表す（update モードではその場で書き換える）。古い rev は画面から削除してもらう |
 | 状態を後から変更する | タグの追加・削除の API はある。公式 MCP にはツールがない（自作にはある） | タグツールが追加されたら `latest` / `superseded` / `forgotten` を付け替える（最新版の判定はタイトルの `r<N>` を正とする） |
 | 本人だけが読める場所に置く | Document はプロジェクトのメンバー全員が読める | 本人だけがメンバーの個人プロジェクトを推奨する。チームプロジェクトを使う場合は同意を得る |
 | 種類や状態などの属性を持たせる | 階層つきのドキュメントだけ | 本文の先頭に置いた属性ブロック（```` ```yaml ```` のコードブロック）をプロパティの代わりにし、親ドキュメントをフォルダとして使う。`---` で囲む front matter は Markdown の区切り線と見出しとして表示されるので使わない |
 | 記憶を検索する | 一覧 API に `keyword` はある（タイトルと本文の両方が対象）が、作成から検索に出てくるまで数秒〜十数秒かかる。公式 MCP の `get_documents` からは渡せない（自作からは渡せる） | タイトルの規則（`[種別] <key> r<N>`）を索引にし、最新 rev はツリー取得で判定する。`keyword` は候補探しにだけ使う |
-| スキルを保存する | なし | `Skills` 配下に、1 スキル = 1 親ドキュメント + 補足ファイルの子 として保存する |
+| スキルを保存する | なし（添付ファイルの追加 API は 2026-11-30 に公開。公式 MCP にはツールがない） | `Skills` 配下に、1 スキル = 1 親ドキュメント + 補足ファイルの子 として保存する。テキストでない補足ファイルは、添付ツールがあれば親ドキュメントに添付する |
 | 手順のバージョンを管理する | なし | Guide の `setup_version` と日次ルーチンでバージョンを確認する |
 
-## 更新 API が公開されたら
+## 書き込みモードの切り替え
 
-この仕組みは **毎セッション、ツール一覧を見て書き込みモードを判定** します。そのため、使っている MCP サーバーに更新ツールが入れば、次の手順で切り替わります。
+この仕組みは **毎セッション、ツール一覧を見て書き込みモードを判定** します。Document の更新 API は 2026-11-30 に公開され、公式の backlog-mcp-server では v0.24.0 から `update_document`（タイトル・絵文字）と `update_document_content`（本文の置き換え）が使えます。
 
-1. MCP サーバーに更新ツールを入れる
-   - 公式: 更新ツールを含む版のリリース後に、エージェントを再起動する（設定が `backlog-mcp-server@latest` の場合）
-   - 自作: `update_document` ツールを追加してデプロイする
-2. エージェントが自動で update モードになり、最新 rev をその場で更新するようになる（新しい rev は作らなくなる）
-3. 日次ルーチンが「更新 API が使えるようになりました」と報告するので、`prompts/enable-update-api.md` を実行して Guide を切り替え、必要なら古い rev を整理する
+1. MCP サーバーを更新ツールの入った版にする
+   - 公式: 設定が `backlog-mcp-server@latest` なら、エージェントを再起動する。npx が古い版をキャッシュしている場合は `backlog-mcp-server@0.24.0` 以降を指定する
+   - 自作: `update_document` / `update_document_content`（と `add_document_attachment`）を含む版をデプロイする
+2. エージェントが自動で update モードになり、最新 rev をその場で更新するようになる（新しい rev のドキュメントは作らなくなる）
+3. append-only で使ってきた環境では、日次ルーチンが「更新 API が使えるようになりました」と報告するので、`prompts/enable-update-api.md` を実行して Guide を切り替え、必要なら古い rev を整理する
 
-タイトルと属性ブロックの形式は両方のモードで共通なので、データの移行は必要ありません。
+タイトルと属性ブロックの形式は両方のモードで共通なので、データの移行は必要ありません。ゲストユーザーは更新 API を使えないため、ツールがあっても更新に失敗します。その場合は append-only のまま使います。
 
-同じ考え方で、タグの追加・削除、ドキュメントの削除、一覧の `keyword` も、MCP ツールがあれば自動的に使われます。自作サーバーにはすでにあるので、つないだ時点で使われます（API の仕様: https://developer.nulab.com/docs/backlog/api/2/get-document-list/ ほか）。
+同じ考え方で、添付、タグの追加・削除、ドキュメントの削除、一覧の `keyword` も、MCP ツールがあれば自動的に使われます。自作サーバーにはすでにあるので、つないだ時点で使われます（API の仕様: https://developer.nulab.com/ja/docs/backlog/api/2/update-document-content/ ほか）。
 
 ## バージョン
 
