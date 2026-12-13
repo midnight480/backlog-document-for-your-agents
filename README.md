@@ -31,17 +31,21 @@ Claude、Claude Code、ChatGPT などのエージェントが、同じ Backlog D
    }
    ```
 
-2. エージェントに `prompts/setup.md` を渡し、「これに沿ってセットアップして」と頼む。
-3. エージェントの案内に従って、Guide の作成、カスタムインストラクションの貼り付け、日次ルーチンの登録（任意）を行う。日次ルーチンはクラウドで動くため、ローカルの MCP サーバーだけを使っている場合は作れません。
+2. エージェントにこのリポジトリを読み込ませ、「このリポジトリを読み込んで設定して」と頼む。ファイルを読めないチャット型のエージェントには、`prompts/setup.md`（2 台目以降は `prompts/connect-agent.md`）を渡して「これに沿って設定して」と頼む。
+   - Claude Code・Codex・Kiro などはリポジトリ直下の `AGENTS.md`（Claude Code は `CLAUDE.md` 経由）を自動で読み、まだセットアップしていなければ `prompts/setup.md` を、別のエージェントでセットアップ済みなら `prompts/connect-agent.md` を実行します。
+3. エージェントの案内に従って、Guide の作成、エージェントごとの指示の展開、フックや日次ルーチンの登録（どちらも任意）を行う。日次ルーチンはクラウドで動くため、ローカルの MCP サーバーだけを使っている場合は作れません。
 
 ## ファイル構成
 
 | ファイル | 役割 |
 |---|---|
-| `prompts/setup.md` | エージェント向けのセットアップ手順 |
+| `AGENTS.md` / `CLAUDE.md` | リポジトリを読み込んだエージェントの入口。「設定して」と言われたときの分岐 |
+| `prompts/setup.md` | エージェント向けのセットアップ手順（最初の 1 台） |
+| `prompts/connect-agent.md` | 2 台目以降のエージェントを既存のセットアップに加える手順 |
 | `templates/agent-operating-guide.md` | エージェントが最初に読むガイド |
 | `templates/memory.md` | 記憶 1 件あたりの形式 |
-| `templates/custom-instructions.md` | 各エージェントに貼る指示 |
+| `templates/custom-instructions.md` | 各エージェントに展開する指示と、エージェントごとの書き込み先 |
+| `templates/claude-code-hooks.md` | Claude Code の SessionStart フック（任意） |
 | `prompts/daily-routine.md` | 日次の保存と新版チェック |
 | `prompts/enable-update-api.md` | append-only で使ってきた環境を update モードへ切り替える手順 |
 
@@ -72,6 +76,10 @@ Claude、Claude Code、ChatGPT などのエージェントが、同じ Backlog D
 タイトルと属性ブロックの形式は両方のモードで共通なので、データの移行は必要ありません。ゲストユーザーは更新 API を使えないため、ツールがあっても更新に失敗します。その場合は append-only のまま使います。
 
 同じ考え方で、添付、タグの追加・削除、ドキュメントの削除、一覧の `keyword` も、MCP ツールがあれば自動的に使われます。自作サーバーにはすでにあるので、つないだ時点で使われます（API の仕様: https://developer.nulab.com/ja/docs/backlog/api/2/update-document-content/ ほか）。
+
+## AI Inbox へのリアルタイムな書き込み
+
+成果物をすぐ AI Inbox に置かせるには、フックや定期同期ではなく **各エージェントの常設の指示** を使います。フックは Claude Code にしかなく、MCP ツールも呼べないためです。`templates/custom-instructions.md` には「完成したら、頼まれなくてもその場で AI Inbox に新規作成する」という一文が入っています。AI Inbox は毎回新規作成なので、複数のエージェントが同時に書いても競合しません。
 
 ## バージョン
 

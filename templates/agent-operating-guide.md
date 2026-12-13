@@ -4,14 +4,14 @@ key: agent-operating-guide
 rev: 1
 supersedes:
 status: active
-setup_version: 0.2.1
+setup_version: 0.3.0
 updated: {{YYYY-MM-DD}}
 ```
 
 # 🧭 Agent Operating Guide
 
 > このページは、エージェントがセッションの最初に読むためのガイドです。
-> 出典: backlog-document-for-your-agents / prompts/setup.md（v0.2.1）
+> 出典: backlog-document-for-your-agents / prompts/setup.md（v0.3.0）
 
 ## スペースと配置先
 
@@ -24,6 +24,16 @@ updated: {{YYYY-MM-DD}}
 | 記憶 `Memories` | 未設定 |
 | スキル `Skills` | 未設定 |
 | 成果物 `AI Inbox` | 未設定 |
+
+## メンバーと書き込みの役割
+
+| エージェント | 役割 | 常設の指示の置き場 |
+|---|---|---|
+| {{最初にセットアップしたエージェント}} | Guide の更新、Memories の更新、AI Inbox への新規作成 | {{例: ~/.claude/CLAUDE.md}} |
+
+- 役割は「Guide の更新」「読み書き（Memories の更新と AI Inbox への新規作成）」「Inbox だけ（Memories は読むだけ）」の組み合わせで書く。
+- Guide を更新するエージェントは 1 つに絞る。それ以外のエージェントが Guide に加えたいことは AI Inbox に置く。
+- エージェントを加えるときは `prompts/connect-agent.md` に従い、この表に行を足す。
 
 ## 書き込みモード
 
@@ -49,6 +59,7 @@ updated: {{YYYY-MM-DD}}
 - update モードで本文を更新するときは、直前に読み直した全文を編集して送る（本文全体が置き換わる）。409 が返ったら読み直してやり直す。
 - 読み直した本文は Pandoc 形式に正規化されている（見出しの `{#ID}`、`\_` などのエスケープ）。編集するときはその形のまま残して送る。
 - 山かっこを含む語（`r<N>` など）はコード表記で書く。そのまま書くと画面で消える。
+- 調査・計画・文書が完成したら、頼まれなくてもその場で AI Inbox に新規作成する。本文の先頭に作成したエージェント名と出典を書く。AI Inbox は毎回新規作成なので、複数のエージェントが同時に書いても競合しない。
 
 ## ユーザーの好みと除外
 
